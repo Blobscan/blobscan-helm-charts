@@ -1,7 +1,7 @@
 
 # blobscan
 
-![Version: 0.11.10](https://img.shields.io/badge/Version-0.11.10-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.11.11](https://img.shields.io/badge/Version-0.11.11-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 Blobscan meta-chart (depends on blobscan-api, blobscan-web, blobscan-indexer and blobscan-ipld)
 
@@ -61,7 +61,7 @@ helm uninstall blobscan
 
 | Repository | Name | Version |
 |------------|------|---------|
-| file://../blobscan-api | blobscan-api | 0.8.5 |
+| file://../blobscan-api | blobscan-api | 0.8.6 |
 | file://../blobscan-indexer | blobscan-indexer | 0.4.6 |
 | file://../blobscan-ipld | blobscan-ipld | 0.1.3 |
 | file://../blobscan-web | blobscan-web | 0.6.3 |

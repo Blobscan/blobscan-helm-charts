@@ -1,7 +1,7 @@
 
 # blobscan-api
 
-![Version: 0.8.5](https://img.shields.io/badge/Version-0.8.5-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.8.6](https://img.shields.io/badge/Version-0.8.6-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 Blobscan API
 
@@ -99,6 +99,9 @@ helm uninstall blobscan-api
 | chunkstorm.strategy | object | `{"rollingUpdate":{"maxSurge":0,"maxUnavailable":1},"type":"RollingUpdate"}` | Deployment strategy configuration for chunkstorm |
 | chunkstorm.tag | int | `0` | Chunkstorm container image tag |
 | config | object | See `values.yaml` | Environment variables for the API. Keys the template knows (the ones below) are rendered explicitly; any other key is passed through as an env var unchanged, unless extraEnv or secretEnv sets the same name. https://github.com/Blobscan/blobscan/blob/main/.env.example |
+| config.API_REPEAT_LIMIT_DURATION | string | `""` | Repeat-limit window in seconds. Empty uses the image default (60) |
+| config.API_REPEAT_LIMIT_POINTS | string | `""` | Requests one client may make for the same blob, transaction or block within the repeat-limit window before getting a 429. Empty uses the image default (6). Needs a blobscan-api image that ships the repeat limit |
+| config.API_REPEAT_LIMIT_WHITELIST | string | `""` | Comma-separated IPs/CIDRs exempt from the repeat limit (e.g. the cluster CIDRs of the ingress limit-whitelist). Empty exempts nobody |
 | config.BEE_ENDPOINT | string | `"http://localhost:1633"` | Swarm Bee node endpoint for decentralized storage |
 | config.BLOBSCAN_API_BASE_URL | string | `"http://blobscan-api:3001"` | Base URL for the Blobscan API service |
 | config.BLOBSCAN_API_PORT | int | `3001` | Port on which the Blobscan API service listens |

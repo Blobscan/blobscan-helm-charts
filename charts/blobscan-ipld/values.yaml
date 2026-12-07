@@ -190,15 +190,16 @@ containerSecurityContext:
 
 # -- NetworkPolicy restricting ingress to this component's pods. Disabled by
 # default; enable per-environment. Requires a policy-enforcing CNI (e.g.
-# Cilium on DOKS). The push API (8080) only listens when GENERATOR_API_LISTEN
-# is set; in pull mode set ports to [] for full default-deny ingress.
+# Cilium on DOKS).
 networkPolicy:
+  # -- Create the NetworkPolicy. Denies all ingress unless `ingress.from` is set
   enabled: false
   ingress:
+    # -- Sources allowed to reach the pods (NetworkPolicyPeer list), typically
+    # the ingress controller and monitoring namespaces. Empty: deny all ingress
     from: []
-    ports:
-      - port: 8080
-        protocol: TCP
+    # -- Pod ports the sources above may reach. Empty: `httpPort`
+    ports: []
 
 serviceAccount:
   # -- Specifies whether a service account should be created

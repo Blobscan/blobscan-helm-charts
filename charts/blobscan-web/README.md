@@ -1,7 +1,7 @@
 
 # blobscan-web
 
-![Version: 0.6.3](https://img.shields.io/badge/Version-0.6.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.6.4](https://img.shields.io/badge/Version-0.6.4-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 Blobscan Web UI
 
@@ -95,7 +95,10 @@ helm uninstall blobscan-web
 | initContainers | list | `[]` | Additional init containers |
 | livenessProbe | object | See `values.yaml` | Liveness probe |
 | nameOverride | string | `""` | Overrides the chart's name |
-| networkPolicy | object | `{"enabled":false,"ingress":{"from":[],"ports":[{"port":3000,"protocol":"TCP"}]}}` | NetworkPolicy restricting ingress to this component's pods. Disabled by default; enable per-environment. Requires a policy-enforcing CNI (e.g. Cilium on DOKS). With `from` empty it is default-deny. |
+| networkPolicy | object | `{"enabled":false,"ingress":{"from":[],"ports":[]}}` | NetworkPolicy restricting ingress to this component's pods. Disabled by default; enable per-environment. Requires a policy-enforcing CNI (e.g. Cilium on DOKS). |
+| networkPolicy.enabled | bool | `false` | Create the NetworkPolicy. Denies all ingress unless `ingress.from` is set |
+| networkPolicy.ingress.from | list | `[]` | Sources allowed to reach the pods (NetworkPolicyPeer list), typically the ingress controller and monitoring namespaces. Empty: deny all ingress |
+| networkPolicy.ingress.ports | list | `[]` | Pod ports the sources above may reach. Empty: `httpPort` |
 | nodeSelector | object | `{}` | Node selector for pods |
 | podAnnotations | object | `{}` | Pod annotations |
 | podDisruptionBudget | object | `{}` | Define the PodDisruptionBudget spec If not set then a PodDisruptionBudget will not be created |

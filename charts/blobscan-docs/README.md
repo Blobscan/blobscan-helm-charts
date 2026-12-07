@@ -1,7 +1,7 @@
 
 # blobscan-docs
 
-![Version: 0.1.2](https://img.shields.io/badge/Version-0.1.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.1.3](https://img.shields.io/badge/Version-0.1.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 Helm chart for deploying Blobscan documentation website
 
@@ -67,16 +67,16 @@ helm uninstall blobscan-docs
 | ingress.enabled | bool | `false` | Enable ingress resource |
 | ingress.hosts | list | `[{"host":"docs.blobscan.local","paths":[{"path":"/","pathType":"Prefix"}]}]` | Ingress hosts and paths configuration |
 | ingress.tls | list | `[]` | Ingress TLS configuration |
-| livenessProbe | object | `{"httpGet":{"path":"/","port":3002},"initialDelaySeconds":30,"periodSeconds":10}` | Liveness probe configuration |
+| livenessProbe | object | `{"httpGet":{"path":"/","port":"http"},"initialDelaySeconds":30,"periodSeconds":10}` | Liveness probe configuration |
 | nameOverride | string | `""` | Overrides the chart's name |
-| networkPolicy | object | `{"enabled":false,"ingress":{"from":[],"ports":[{"port":3002,"protocol":"TCP"}]}}` | Restrict ingress to the pods with a NetworkPolicy |
-| networkPolicy.enabled | bool | `false` | Create the NetworkPolicy. With no `from`/`ports` configured it denies all ingress |
-| networkPolicy.ingress.from | list | `[]` | Sources permitted to reach the ports below (NetworkPolicyPeer list), typically the ingress controller and monitoring namespaces |
-| networkPolicy.ingress.ports | list | `[{"port":3002,"protocol":"TCP"}]` | Ports exposed to the sources above |
+| networkPolicy | object | `{"enabled":false,"ingress":{"from":[],"ports":[]}}` | Restrict ingress to the pods with a NetworkPolicy |
+| networkPolicy.enabled | bool | `false` | Create the NetworkPolicy. Denies all ingress unless `ingress.from` is set |
+| networkPolicy.ingress.from | list | `[]` | Sources allowed to reach the pods (NetworkPolicyPeer list), typically the ingress controller and monitoring namespaces. Empty: deny all ingress |
+| networkPolicy.ingress.ports | list | `[]` | Pod ports the sources above may reach. Empty: the container port (`service.ports.http.targetPort`) |
 | nodeSelector | object | `{}` | Node selector for pod assignment |
 | podAnnotations | object | `{}` | Annotations for the Pod |
 | podLabels | object | `{}` | Pod labels |
-| readinessProbe | object | `{"httpGet":{"path":"/","port":3002},"initialDelaySeconds":10,"periodSeconds":10}` | Readiness probe configuration |
+| readinessProbe | object | `{"httpGet":{"path":"/","port":"http"},"initialDelaySeconds":10,"periodSeconds":10}` | Readiness probe configuration |
 | replicas | int | `1` | Number of replicas |
 | resources.limits | object | `{"cpu":"500m","memory":"256Mi"}` | Resource limits for pods |
 | resources.limits.cpu | string | `"500m"` | CPU limit |

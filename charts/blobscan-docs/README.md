@@ -69,7 +69,10 @@ helm uninstall blobscan-docs
 | ingress.tls | list | `[]` | Ingress TLS configuration |
 | livenessProbe | object | `{"httpGet":{"path":"/","port":3002},"initialDelaySeconds":30,"periodSeconds":10}` | Liveness probe configuration |
 | nameOverride | string | `""` | Overrides the chart's name |
-| networkPolicy | object | `{"enabled":false,"ingress":{"from":[],"ports":[{"port":3002,"protocol":"TCP"}]}}` | NetworkPolicy restricting ingress to this component's pods. Disabled by default; enable per-environment. Requires a policy-enforcing CNI (Cilium, or kube-router on k3s; plain flannel does not enforce it). NB: `from` empty does NOT mean default-deny here. The rule below still lists a port, and Kubernetes reads a rule with ports and no `from` as "this port, from anywhere" -- so flipping `enabled` alone restricts nothing. Default-deny needs BOTH empty, which is what blobscan-indexer does. |
+| networkPolicy | object | `{"enabled":false,"ingress":{"from":[],"ports":[{"port":3002,"protocol":"TCP"}]}}` | Restrict ingress to the pods with a NetworkPolicy |
+| networkPolicy.enabled | bool | `false` | Create the NetworkPolicy. With no `from`/`ports` configured it denies all ingress |
+| networkPolicy.ingress.from | list | `[]` | Sources permitted to reach the ports below (NetworkPolicyPeer list), typically the ingress controller and monitoring namespaces |
+| networkPolicy.ingress.ports | list | `[{"port":3002,"protocol":"TCP"}]` | Ports exposed to the sources above |
 | nodeSelector | object | `{}` | Node selector for pod assignment |
 | podAnnotations | object | `{}` | Annotations for the Pod |
 | podLabels | object | `{}` | Pod labels |

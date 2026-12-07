@@ -152,3 +152,141 @@ PostgreSQL username
 {{- .Values.externalPostgresql.username }}
 {{- end }}
 {{- end }}
+
+{{/*
+User code image. Also the image the K8sRunLauncher runs each run in: the
+launcher takes it from DAGSTER_CURRENT_IMAGE on the code server.
+*/}}
+{{- define "blobscan-dagster.usercodeImage" -}}
+{{- printf "%s:%s" .Values.usercode.image.repository .Values.usercode.image.tag }}
+{{- end }}
+
+{{/*
+The DAGSTER_POSTGRES_* variables dagster.yaml reads its storage settings from.
+Every process that opens the instance needs them: webserver, daemon, code
+server and each launched run.
+*/}}
+{{- define "blobscan-dagster.postgresEnv" -}}
+- name: DAGSTER_POSTGRES_HOST
+  value: {{ include "blobscan-dagster.postgresqlHost" . | quote }}
+- name: DAGSTER_POSTGRES_PORT
+  value: {{ include "blobscan-dagster.postgresqlPort" . | quote }}
+- name: DAGSTER_POSTGRES_DB
+  value: {{ include "blobscan-dagster.postgresqlDatabase" . | quote }}
+- name: DAGSTER_POSTGRES_USER
+  value: {{ include "blobscan-dagster.postgresqlUsername" . | quote }}
+- name: DAGSTER_POSTGRES_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      {{- if .Values.postgresql.enabled }}
+      name: {{ include "blobscan-dagster.fullname" . }}-postgresql
+      key: password
+      {{- else if .Values.externalPostgresql.existingSecret }}
+      name: {{ .Values.externalPostgresql.existingSecret }}
+      key: {{ .Values.externalPostgresql.existingSecretKey }}
+      {{- else }}
+      name: {{ include "blobscan-dagster.fullname" . }}-env
+      key: DAGSTER_POSTGRES_PASSWORD
+      {{- end }}
+{{- end }}
+
+{{/*
+secretEnv entries, as references into the chart's -env Secret.
+DAGSTER_POSTGRES_PASSWORD is skipped: postgresEnv already sets it.
+*/}}
+{{- define "blobscan-dagster.secretEnvRefs" -}}
+{{- range $key, $value := .Values.secretEnv }}
+{{- if ne $key "DAGSTER_POSTGRES_PASSWORD" }}
+- name: {{ $key }}
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "blobscan-dagster.fullname" $ }}-env
+      key: {{ $key }}
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{/*
+Init container that waits for the user code server to answer gRPC. Without it
+the webserver can start first, fail to reach the code server, and keep that
+error: a location that fails its first load is not retried, so the UI shows no
+assets until someone reloads the location by hand. Takes the component's
+image values (it only needs the dagster CLI) and the root context.
+*/}}
+{{/*
+Upstream dagster image (webserver, daemon) for an image values block: the tag
+defaults to the chart's appVersion, the Dagster version the chart is released
+for. Takes the image values and the root context.
+*/}}
+{{- define "blobscan-dagster.dagsterImage" -}}
+{{- $image := index . 0 }}
+{{- $ := index . 1 -}}
+{{- printf "%s:%s" $image.repository ($image.tag | default $.Chart.AppVersion) }}
+{{- end }}
+
+{{- define "blobscan-dagster.waitForUsercode" -}}
+{{- $image := index . 0 }}
+{{- $ := index . 1 -}}
+- name: wait-for-usercode
+  image: {{ include "blobscan-dagster.dagsterImage" (list $image $) | quote }}
+  imagePullPolicy: {{ $image.pullPolicy }}
+  command:
+    - sh
+    - -c
+    - |
+      until dagster api grpc-health-check --host {{ include "blobscan-dagster.fullname" $ }}-usercode -p {{ $.Values.usercode.port }}; do
+        echo "waiting for the user code server"; sleep 2
+      done
+  securityContext:
+    {{- toYaml $.Values.containerSecurityContext | nindent 4 }}
+{{- end }}
+
+
+{{/*
+Sidecar that reloads code locations the webserver holds in an error state,
+through the webserver's own GraphQL API (the Reload button in Deployment ->
+Code locations). It restarts nothing, so a location that is genuinely broken
+just keeps showing its error in the UI. Runs in the webserver image, which
+has Python.
+*/}}
+{{- define "blobscan-dagster.locationReloader" -}}
+- name: location-reloader
+  image: {{ include "blobscan-dagster.dagsterImage" (list .Values.webserver.image .) | quote }}
+  imagePullPolicy: {{ .Values.webserver.image.pullPolicy }}
+  command:
+    - python
+    - -u
+    - /scripts/location_reloader.py
+  env:
+    - name: WEBSERVER_URL
+      value: "http://localhost:{{ .Values.webserver.port }}/graphql"
+    - name: CODE_SERVER
+      value: "{{ include "blobscan-dagster.fullname" . }}-usercode:{{ .Values.usercode.port }}"
+    - name: INTERVAL_SECONDS
+      value: {{ .Values.webserver.locationReloader.intervalSeconds | quote }}
+  volumeMounts:
+    - name: location-reloader
+      mountPath: /scripts
+      readOnly: true
+  securityContext:
+    {{- toYaml .Values.containerSecurityContext | nindent 4 }}
+  resources:
+    requests:
+      cpu: 5m
+      memory: 48Mi
+    limits:
+      memory: 96Mi
+{{- end }}
+
+{{/*
+Checksum of a rendered template for a pod annotation, without the chart-version
+labels. They change on every chart release, and a changed annotation restarts
+the pod: that would restart the code server (failing any running backfill) and
+the daemon on releases that do not touch them. Usage:
+  include "blobscan-dagster.checksum" (list . "/configmap-instance.yaml")
+*/}}
+{{- define "blobscan-dagster.checksum" -}}
+{{- $ctx := index . 0 -}}
+{{- $rendered := include (print $ctx.Template.BasePath (index . 1)) $ctx -}}
+{{- regexReplaceAll "(?m)^\\s*(helm\\.sh/chart|app\\.kubernetes\\.io/version):.*$" $rendered "" | sha256sum -}}
+{{- end }}

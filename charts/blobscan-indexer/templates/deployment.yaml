@@ -12,6 +12,21 @@ spec:
   # there is no value of this above 1 that is ever correct. Use
   # `blobscan-indexer.enabled` to choose whether the indexer runs at all.
   replicas: 1
+  # Recreate, also intentionally not configurable, for the same reason: the
+  # default RollingUpdate (maxSurge 25% -> 1) starts the new indexer before
+  # stopping the old one, so every rollout and every Keel image bump ran two
+  # indexers on the same chain for ~30s. Recreate stops the old pod first; the
+  # cost is a few seconds without indexing.
+  #
+  # `rollingUpdate: null` is what removes the defaulted rollingUpdate block of
+  # an existing Deployment; without it the API rejects type Recreate. It only
+  # works through a client-side patch: server-side apply never deletes a field
+  # it doesn't own, and that default is owned by nobody. So the first upgrade
+  # to this version must run with `--server-side=false`; later ones can go
+  # either way.
+  strategy:
+    type: Recreate
+    rollingUpdate: null
   selector:
     matchLabels:
       {{- include "blobscan-indexer.selectorLabels" . | nindent 6 }}
@@ -23,7 +38,7 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
       annotations:
-        checksum/secrets: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+        checksum/secrets: {{ include "blobscan-indexer.secretEnv" . | sha256sum }}
         {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -81,7 +96,26 @@ spec:
             - name: DENCUN_FORK_SLOT
               value: {{ .Values.config.DENCUN_FORK_SLOT | quote }}
             {{- end }}
-          {{- range $key, $value := .Values.secretEnv }}
+          {{- /*
+          Every other `config` key becomes an env var as is. The keys above are
+          rendered explicitly (some only under a condition), so they are left
+          out here. Keys also set in extraEnv or secretEnv are skipped too:
+          those win, and a duplicate env name is rejected by server-side apply.
+          Before this, an unknown key was silently dropped.
+          */}}
+          {{- $known := list "BLOBSCAN_API_ENDPOINT" "DENCUN_FORK_SLOT" "NETWORK_NAME" "RUST_LOG" }}
+          {{- $secretEnv := include "blobscan-indexer.secretEnv" . | fromYaml }}
+          {{- $taken := keys $secretEnv }}
+          {{- range .Values.extraEnv }}
+          {{- $taken = append $taken .name }}
+          {{- end }}
+          {{- range $key, $value := .Values.config }}
+          {{- if not (or (has $key $known) (has $key $taken)) }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+          {{- end }}
+          {{- end }}
+          {{- range $key, $value := $secretEnv }}
             - name: {{ $key }}
               valueFrom:
                 secretKeyRef:

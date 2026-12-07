@@ -41,7 +41,7 @@ secretEnv:
   OTLP_AUTH_PASSWORD: ""
   # -- API key for WeaveVM integration
   WEAVEVM_API_KEY: ""
-  # -- RPC endpoint for the chain specified in ETH_PRICE_SYNCER_CHAIN_ID
+  # -- RPC endpoint for the chain specified in ETH_PRICE_SYNCER_CHAIN_ID. Overridden by global.rpc.ethPriceSyncer when that is set
   ETH_PRICE_SYNCER_CHAIN_JSON_RPC_URL: "http://polygon-rpc:8545"
   # -- Sentry DSN for API
   SENTRY_DSN_API: ""
@@ -52,7 +52,9 @@ httpPort: 3001
 # -- Command arguments
 args: []
 
-# -- Config file
+# -- Environment variables for the API. Keys the template knows (the ones
+# below) are rendered explicitly; any other key is passed through as an env
+# var unchanged, unless extraEnv or secretEnv sets the same name.
 # @default -- See `values.yaml`
 # https://github.com/Blobscan/blobscan/blob/main/.env.example
 config:
@@ -94,6 +96,12 @@ config:
   LOG_LEVEL: "info"
   # -- Comma-separated list of trusted proxy IPs/CIDRs (e.g. ingress-nginx), enabling Express "trust proxy" so client IPs are read from X-Forwarded-For
   TRUSTED_PROXIES: ""
+  # -- Comma-separated IPs/CIDRs exempt from the repeat limit (e.g. the cluster CIDRs of the ingress limit-whitelist). Empty exempts nobody
+  API_REPEAT_LIMIT_WHITELIST: ""
+  # -- Requests one client may make for the same blob, transaction or block within the repeat-limit window before getting a 429. Empty uses the image default (6). Needs a blobscan-api image that ships the repeat limit
+  API_REPEAT_LIMIT_POINTS: ""
+  # -- Repeat-limit window in seconds. Empty uses the image default (60)
+  API_REPEAT_LIMIT_DURATION: ""
   # -- Enable the ETH price syncer job
   ETH_PRICE_SYNCER_ENABLED: false
   # -- Cron pattern for the job that periodically stores ETH price in database

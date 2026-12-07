@@ -14,9 +14,9 @@ image:
 
 # -- Secret env variables injected via a created secret
 secretEnv:
-  # -- Ethereum consensus layer (beacon chain) node endpoint URL
+  # -- Ethereum consensus layer (beacon chain) node endpoint URL. Overridden by global.rpc.beacon when that is set
   BEACON_NODE_ENDPOINT: "http://beacon-node:5052"
-  # -- Ethereum execution layer node endpoint URL
+  # -- Ethereum execution layer node endpoint URL. Overridden by global.rpc.execution when that is set
   EXECUTION_NODE_ENDPOINT: "http://execution-node:8545"
   # -- Secret key used for authentication and encryption
   SECRET_KEY: "supersecret"
@@ -26,7 +26,9 @@ secretEnv:
 # -- Command arguments
 args: []
 
-# -- Config file
+# -- Environment variables. Keys the template knows (the ones below) are
+# rendered explicitly; any other key is passed through as an env var
+# unchanged, unless extraEnv or secretEnv sets the same name.
 # @default -- See `values.yaml`
 # https://github.com/Blobscan/blobscan/blob/next/.env.example
 config:

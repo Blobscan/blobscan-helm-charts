@@ -15,7 +15,7 @@ image:
   # -- blobscan-ipld container pull policy
   pullPolicy: IfNotPresent
 
-# -- Container args (e.g. ["run"], ["serve"], ["serve", "-pull"])
+# -- Subcommand and flags passed to the image entrypoint (`blobscan-ipld`), e.g. ["run"], ["serve"], ["serve", "-pull"]. Ignored when customCommand is set
 args: ["run"]
 
 # -- Command replacement. Only change this if you need to override the entrypoint

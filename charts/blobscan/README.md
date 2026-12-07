@@ -1,7 +1,7 @@
 
 # blobscan
 
-![Version: 0.11.11](https://img.shields.io/badge/Version-0.11.11-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.11.12](https://img.shields.io/badge/Version-0.11.12-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 Blobscan meta-chart (depends on blobscan-api, blobscan-web, blobscan-indexer and blobscan-ipld)
 
@@ -61,8 +61,8 @@ helm uninstall blobscan
 
 | Repository | Name | Version |
 |------------|------|---------|
-| file://../blobscan-api | blobscan-api | 0.8.6 |
-| file://../blobscan-indexer | blobscan-indexer | 0.4.6 |
+| file://../blobscan-api | blobscan-api | 0.8.7 |
+| file://../blobscan-indexer | blobscan-indexer | 0.4.7 |
 | file://../blobscan-ipld | blobscan-ipld | 0.1.3 |
 | file://../blobscan-web | blobscan-web | 0.6.3 |
 | https://charts.bitnami.com/bitnami | blobscandb(postgresql) | 15.5.20 |
@@ -249,6 +249,9 @@ helm uninstall blobscan
 | blobscandb.primary.enabled | bool | `true` | Enable PostgreSQL primary instance |
 | blobscandb.primary.persistence.size | string | `"8Gi"` | Size of the PostgreSQL persistent volume |
 | fullnameOverride | string | `""` | Overrides the chart's computed fullname |
+| global.rpc.beacon | string | `""` | Beacon (consensus layer) node URL; overrides blobscan-indexer BEACON_NODE_ENDPOINT |
+| global.rpc.ethPriceSyncer | string | `""` | JSON-RPC URL of the ETH price feed chain (ETH_PRICE_SYNCER_CHAIN_ID); overrides blobscan-api ETH_PRICE_SYNCER_CHAIN_JSON_RPC_URL |
+| global.rpc.execution | string | `""` | Execution layer JSON-RPC URL; overrides blobscan-indexer EXECUTION_NODE_ENDPOINT |
 | nameOverride | string | `""` | Overrides the chart's name |
 | redis.architecture | string | `"standalone"` |  |
 | redis.auth.enabled | bool | `false` |  |

@@ -38,7 +38,7 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
       annotations:
-        checksum/secrets: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+        checksum/secrets: {{ include "blobscan-indexer.secretEnv" . | sha256sum }}
         {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -104,7 +104,8 @@ spec:
           Before this, an unknown key was silently dropped.
           */}}
           {{- $known := list "BLOBSCAN_API_ENDPOINT" "DENCUN_FORK_SLOT" "NETWORK_NAME" "RUST_LOG" }}
-          {{- $taken := keys (default dict .Values.secretEnv) }}
+          {{- $secretEnv := include "blobscan-indexer.secretEnv" . | fromYaml }}
+          {{- $taken := keys $secretEnv }}
           {{- range .Values.extraEnv }}
           {{- $taken = append $taken .name }}
           {{- end }}
@@ -114,7 +115,7 @@ spec:
               value: {{ $value | quote }}
           {{- end }}
           {{- end }}
-          {{- range $key, $value := .Values.secretEnv }}
+          {{- range $key, $value := $secretEnv }}
             - name: {{ $key }}
               valueFrom:
                 secretKeyRef:

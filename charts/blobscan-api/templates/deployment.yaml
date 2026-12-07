@@ -23,7 +23,7 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
       annotations:
-        checksum/secrets: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+        checksum/secrets: {{ include "blobscan-api.secretEnv" . | sha256sum }}
         {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -163,7 +163,8 @@ spec:
           unknown key was silently dropped.
           */}}
           {{- $known := list "API_REPEAT_LIMIT_DURATION" "API_REPEAT_LIMIT_POINTS" "API_REPEAT_LIMIT_WHITELIST" "BEE_ENDPOINT" "BLOBSCAN_API_BASE_URL" "BLOBSCAN_API_PORT" "CHAIN_ID" "ETH_PRICE_SYNCER_CHAIN_ID" "ETH_PRICE_SYNCER_CRON_PATTERN" "ETH_PRICE_SYNCER_ENABLED" "ETH_PRICE_SYNCER_ETH_USD_PRICE_FEED_CONTRACT_ADDRESS" "ETH_PRICE_SYNCER_TIME_TOLERANCE" "GOOGLE_STORAGE_BUCKET_NAME" "GOOGLE_STORAGE_ENABLED" "GOOGLE_STORAGE_PROJECT_ID" "LOG_LEVEL" "METRICS_ENABLED" "NETWORK_NAME" "OTEL_EXPORTER_OTLP_ENDPOINT" "OTEL_EXPORTER_OTLP_PROTOCOL" "POSTGRES_STORAGE_ENABLED" "SWARM_BATCH_ID" "SWARM_CHUNKSTORM_ENABLED" "SWARM_CHUNKSTORM_URL" "SWARM_STORAGE_ENABLED" "TRACES_ENABLED" "TRUSTED_PROXIES" }}
-          {{- $taken := keys (default dict .Values.secretEnv) }}
+          {{- $secretEnv := include "blobscan-api.secretEnv" . | fromYaml }}
+          {{- $taken := keys $secretEnv }}
           {{- range .Values.extraEnv }}
           {{- $taken = append $taken .name }}
           {{- end }}
@@ -175,7 +176,7 @@ spec:
           {{- end }}
 
 
-          {{- range $key, $value := .Values.secretEnv }}
+          {{- range $key, $value := $secretEnv }}
             {{- if ne $value "" }}
             - name: {{ $key }}
               valueFrom:

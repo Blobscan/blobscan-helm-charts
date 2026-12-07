@@ -1,3 +1,20 @@
+global:
+  # Node endpoints shared by the components that talk to a node, set once here
+  # instead of in each subchart's secretEnv. A non-empty value overrides the
+  # matching secretEnv key; an empty one leaves secretEnv alone. Rendered into each
+  # component's Secret, like secretEnv: pass them as secret values.
+  #
+  # blobscan-ipld is deliberately not wired: in push mode (`serve`) it uses no
+  # node, and with an execution endpoint its pull and backfill paths add EL data
+  # that changes the blob metaCIDs. Set its BEACON_RPC/EXECUTION_RPC explicitly.
+  rpc:
+    # -- Beacon (consensus layer) node URL; overrides blobscan-indexer BEACON_NODE_ENDPOINT
+    beacon: ""
+    # -- Execution layer JSON-RPC URL; overrides blobscan-indexer EXECUTION_NODE_ENDPOINT
+    execution: ""
+    # -- JSON-RPC URL of the ETH price feed chain (ETH_PRICE_SYNCER_CHAIN_ID); overrides blobscan-api ETH_PRICE_SYNCER_CHAIN_JSON_RPC_URL
+    ethPriceSyncer: ""
+
 # -- Overrides the chart's name
 nameOverride: ""
 

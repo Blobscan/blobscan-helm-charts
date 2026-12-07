@@ -41,7 +41,7 @@ secretEnv:
   OTLP_AUTH_PASSWORD: ""
   # -- API key for WeaveVM integration
   WEAVEVM_API_KEY: ""
-  # -- RPC endpoint for the chain specified in ETH_PRICE_SYNCER_CHAIN_ID
+  # -- RPC endpoint for the chain specified in ETH_PRICE_SYNCER_CHAIN_ID. Overridden by global.rpc.ethPriceSyncer when that is set
   ETH_PRICE_SYNCER_CHAIN_JSON_RPC_URL: "http://polygon-rpc:8545"
   # -- Sentry DSN for API
   SENTRY_DSN_API: ""

@@ -97,3 +97,16 @@ Create the name of the service account to use
 {{- define "blobscan.httpPort" -}}
 {{ .Values.httpPort | default "3001" }}
 {{- end }}
+
+{{/*
+secretEnv with the shared endpoints applied. global.rpc.ethPriceSyncer (set once
+in the blobscan umbrella chart) overrides ETH_PRICE_SYNCER_CHAIN_JSON_RPC_URL
+when not empty; otherwise secretEnv is used as is. Returned as YAML:
+`include ... | fromYaml`.
+*/}}
+{{- define "blobscan-api.secretEnv" -}}
+{{- $env := deepCopy (default dict .Values.secretEnv) }}
+{{- $rpc := dig "rpc" dict (default dict .Values.global) }}
+{{- with $rpc.ethPriceSyncer }}{{ $_ := set $env "ETH_PRICE_SYNCER_CHAIN_JSON_RPC_URL" . }}{{ end }}
+{{- toYaml $env }}
+{{- end }}

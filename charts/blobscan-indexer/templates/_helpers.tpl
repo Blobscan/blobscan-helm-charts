@@ -60,3 +60,17 @@ Create the name of the service account to use
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+
+{{/*
+secretEnv with the shared node endpoints applied. global.rpc.beacon and
+global.rpc.execution (set once in the blobscan umbrella chart) override
+BEACON_NODE_ENDPOINT and EXECUTION_NODE_ENDPOINT when not empty; otherwise
+secretEnv is used as is. Returned as YAML: `include ... | fromYaml`.
+*/}}
+{{- define "blobscan-indexer.secretEnv" -}}
+{{- $env := deepCopy (default dict .Values.secretEnv) }}
+{{- $rpc := dig "rpc" dict (default dict .Values.global) }}
+{{- with $rpc.beacon }}{{ $_ := set $env "BEACON_NODE_ENDPOINT" . }}{{ end }}
+{{- with $rpc.execution }}{{ $_ := set $env "EXECUTION_NODE_ENDPOINT" . }}{{ end }}
+{{- toYaml $env }}
+{{- end }}

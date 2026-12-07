@@ -1,7 +1,7 @@
 
 # blobscan-indexer
 
-![Version: 0.4.6](https://img.shields.io/badge/Version-0.4.6-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.4.7](https://img.shields.io/badge/Version-0.4.7-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 Blobscan-indexer indexes blobs using Blobscan API.
 
@@ -85,8 +85,8 @@ helm uninstall blobscan-indexer
 | priorityClassName | string | `nil` | Pod priority class |
 | resources | object | `{}` | Resource requests and limits |
 | secretEnv | object | `{"BEACON_NODE_ENDPOINT":"http://beacon-node:5052","EXECUTION_NODE_ENDPOINT":"http://execution-node:8545","SECRET_KEY":"supersecret","SENTRY_DSN":""}` | Secret env variables injected via a created secret |
-| secretEnv.BEACON_NODE_ENDPOINT | string | `"http://beacon-node:5052"` | Ethereum consensus layer (beacon chain) node endpoint URL |
-| secretEnv.EXECUTION_NODE_ENDPOINT | string | `"http://execution-node:8545"` | Ethereum execution layer node endpoint URL |
+| secretEnv.BEACON_NODE_ENDPOINT | string | `"http://beacon-node:5052"` | Ethereum consensus layer (beacon chain) node endpoint URL. Overridden by global.rpc.beacon when that is set |
+| secretEnv.EXECUTION_NODE_ENDPOINT | string | `"http://execution-node:8545"` | Ethereum execution layer node endpoint URL. Overridden by global.rpc.execution when that is set |
 | secretEnv.SECRET_KEY | string | `"supersecret"` | Secret key used for authentication and encryption |
 | secretEnv.SENTRY_DSN | string | `""` | Sentry DSN for error tracking and monitoring |
 | securityContext | object | See `values.yaml` | The security context for pods |

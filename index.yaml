@@ -3675,6 +3675,28 @@ entries:
   blobscan-dagster:
   - apiVersion: v2
     appVersion: 1.13.29
+    created: "2026-12-08T02:10:45.828245481Z"
+    dependencies:
+    - condition: postgresql.enabled
+      name: postgresql
+      repository: https://charts.bitnami.com/bitnami
+      version: 16.4.1
+    description: Blobscan Dagster orchestration platform for data pipelines and analytics.
+    digest: 5ad8aea8c0d1e473fed0fd1c854b3171e27d71d1eb30ee210e62b6c362ccb2ff
+    home: https://blobscan.com
+    icon: https://raw.githubusercontent.com/Blobscan/blobscan/main/.github/assets/logo.svg
+    maintainers:
+    - email: pablo@anche.no
+      name: PabloCastellano
+    name: blobscan-dagster
+    sources:
+    - https://github.com/blobscan/blobscan
+    type: application
+    urls:
+    - https://github.com/Blobscan/blobscan-helm-charts/releases/download/blobscan-dagster-0.4.0/blobscan-dagster-0.4.0.tgz
+    version: 0.4.0
+  - apiVersion: v2
+    appVersion: 1.13.29
     created: "2026-11-12T09:17:21.679347501Z"
     dependencies:
     - condition: postgresql.enabled
@@ -4705,4 +4727,4 @@ entries:
     urls:
     - https://github.com/Blobscan/blobscan-helm-charts/releases/download/blobscan-web-0.3.1/blobscan-web-0.3.1.tgz
     version: 0.3.1
-generated: "2026-12-07T11:22:05.314374124Z"
+generated: "2026-12-08T02:10:45.828538518Z"

@@ -1,7 +1,7 @@
 
 # blobscan
 
-![Version: 0.11.13](https://img.shields.io/badge/Version-0.11.13-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.11.14](https://img.shields.io/badge/Version-0.11.14-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 Blobscan meta-chart (depends on blobscan-api, blobscan-web, blobscan-indexer and blobscan-ipld)
 
@@ -63,8 +63,8 @@ helm uninstall blobscan
 |------------|------|---------|
 | file://../blobscan-api | blobscan-api | 0.8.8 |
 | file://../blobscan-indexer | blobscan-indexer | 0.4.7 |
-| file://../blobscan-ipld | blobscan-ipld | 0.1.4 |
-| file://../blobscan-web | blobscan-web | 0.6.4 |
+| file://../blobscan-ipld | blobscan-ipld | 0.1.5 |
+| file://../blobscan-web | blobscan-web | 0.6.5 |
 | https://charts.bitnami.com/bitnami | blobscandb(postgresql) | 15.5.20 |
 | https://charts.bitnami.com/bitnami | redis(redis) | 19.6.4 |
 

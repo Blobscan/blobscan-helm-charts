@@ -64,12 +64,18 @@ dagsterInstance:
   # -- Run coordinator max concurrent runs
   maxConcurrentRuns: 5
   # -- Run coordinator tag concurrency limits. The default is the one in
-  # apps/dagster/dagster.yaml: at most 3 backfill runs, leaving room for the
-  # scheduled ones while a backfill is in progress.
+  # apps/dagster/dagster.yaml: at most 2 runs per backfill
+  # (`applyLimitPerUniqueValue`), leaving room for the live runs while a
+  # backfill is in progress. Per backfill because Declarative Automation
+  # launches its runs as backfills too, each with its own id: with one limit
+  # for all backfills they waited behind a long one. Keep it below the pool
+  # limits (`poolLimits`) so a backfill always leaves each table a slot.
   # @default -- See `values.yaml`
   tagConcurrencyLimits:
     - key: "dagster/backfill"
-      limit: 3
+      value:
+        applyLimitPerUniqueValue: true
+      limit: 2
   # -- Concurrency pool limits, pool name to limit, e.g.
   # `metrics/hourly_metrics: 3`. A post-install/upgrade Job runs
   # `dagster instance concurrency set` for each, so a limit changed by hand is

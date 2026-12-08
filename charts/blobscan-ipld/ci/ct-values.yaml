@@ -1,0 +1,15 @@
+# Values for `ct install` only (chart-testing uses ci/*-values.yaml instead of
+# the defaults). The default `run` mode needs a beacon node and IPFS and exits
+# without them, so CI runs the push-API mode with IPFS uploads off, and a
+# readiness probe makes `helm --wait` fail if the process does not stay up.
+args: ["serve"]
+
+config:
+  IPFS_SKIP_UPLOAD: "true"
+  GENERATOR_API_LISTEN: ":8080"
+
+readinessProbe:
+  tcpSocket:
+    port: http
+  initialDelaySeconds: 2
+  periodSeconds: 5

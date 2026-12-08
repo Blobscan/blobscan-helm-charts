@@ -46,17 +46,18 @@ spec:
         - name: {{ .Chart.Name }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- with .Values.customCommand }}
           command:
-          {{- if gt (len .Values.customCommand) 0 }}
-            {{- toYaml .Values.customCommand | nindent 12}}
-          {{- else }}
-            {{- if gt (len .Values.args) 0 }}
-            {{- toYaml .Values.args | nindent 12}}
-            {{- end }}
+            {{- toYaml . | nindent 12 }}
           {{- end }}
-          {{- if gt (len .Values.customArgs) 0 }}
+          {{- /* args go after the image entrypoint (blobscan-ipld); with customCommand only customArgs apply */}}
+          {{- $args := .Values.customArgs | default list }}
+          {{- if not .Values.customCommand }}
+          {{- $args = concat (.Values.args | default list) $args }}
+          {{- end }}
+          {{- with $args }}
           args:
-            {{- toYaml .Values.customArgs | nindent 12}}
+            {{- toYaml . | nindent 12 }}
           {{- end }}
           securityContext:
             {{- toYaml .Values.containerSecurityContext | nindent 12 }}

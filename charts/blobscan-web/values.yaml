@@ -190,12 +190,13 @@ containerSecurityContext:
 
 # -- NetworkPolicy restricting ingress to this component's pods. Disabled by
 # default; enable per-environment. Requires a policy-enforcing CNI (e.g.
-# Cilium on DOKS). With `from` empty it is default-deny.
+# Cilium on DOKS).
 networkPolicy:
+  # -- Create the NetworkPolicy. Denies all ingress unless `ingress.from` is set
   enabled: false
   ingress:
-    # Sources permitted to reach the ports below. Typically the ingress
-    # controller namespace and the monitoring namespace.
+    # -- Sources allowed to reach the pods (NetworkPolicyPeer list), typically
+    # the ingress controller and monitoring namespaces. Empty: deny all ingress
     from: []
       # - namespaceSelector:
       #     matchLabels:
@@ -203,10 +204,9 @@ networkPolicy:
       # - namespaceSelector:
       #     matchLabels:
       #       kubernetes.io/metadata.name: monitoring
-    # Ports exposed to the sources above.
-    ports:
-      - port: 3000
-        protocol: TCP
+
+    # -- Pod ports the sources above may reach. Empty: `httpPort`
+    ports: []
 
 serviceAccount:
   # -- Specifies whether a service account should be created

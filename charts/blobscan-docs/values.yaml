@@ -102,7 +102,7 @@ ingress:
 livenessProbe:
   httpGet:
     path: /
-    port: 3002
+    port: http
   initialDelaySeconds: 30
   periodSeconds: 10
 
@@ -110,19 +110,18 @@ livenessProbe:
 readinessProbe:
   httpGet:
     path: /
-    port: 3002
+    port: http
   initialDelaySeconds: 10
   periodSeconds: 10
 
 # -- Restrict ingress to the pods with a NetworkPolicy
 networkPolicy:
-  # -- Create the NetworkPolicy. With no `from`/`ports` configured it denies all ingress
+  # -- Create the NetworkPolicy. Denies all ingress unless `ingress.from` is set
   enabled: false
   ingress:
-    # -- Sources permitted to reach the ports below (NetworkPolicyPeer list),
-    # typically the ingress controller and monitoring namespaces
+    # -- Sources allowed to reach the pods (NetworkPolicyPeer list), typically
+    # the ingress controller and monitoring namespaces. Empty: deny all ingress
     from: []
-    # -- Ports exposed to the sources above
-    ports:
-      - port: 3002
-        protocol: TCP
+    # -- Pod ports the sources above may reach. Empty: the container port
+    # (`service.ports.http.targetPort`)
+    ports: []

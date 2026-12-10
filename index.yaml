@@ -59,6 +59,54 @@ entries:
     version: 0.16.7
   blobscan:
   - apiVersion: v2
+    created: "2026-12-10T14:16:03.817714028Z"
+    dependencies:
+    - condition: blobscan-web.enabled
+      name: blobscan-web
+      repository: file://../blobscan-web
+      version: 0.6.5
+    - condition: blobscan-api.enabled
+      name: blobscan-api
+      repository: file://../blobscan-api
+      version: 0.8.8
+    - condition: blobscan-indexer.enabled
+      name: blobscan-indexer
+      repository: file://../blobscan-indexer
+      version: 0.4.7
+    - condition: blobscan-ipld.enabled
+      name: blobscan-ipld
+      repository: file://../blobscan-ipld
+      version: 0.2.0
+    - alias: blobscandb
+      condition: blobscandb.enabled
+      name: postgresql
+      repository: https://charts.bitnami.com/bitnami
+      version: 15.5.20
+    - alias: redis
+      condition: redis.enabled
+      name: redis
+      repository: https://charts.bitnami.com/bitnami
+      version: 19.6.4
+    description: Blobscan meta-chart (depends on blobscan-api, blobscan-web, blobscan-indexer
+      and blobscan-ipld)
+    digest: 7999c1759ee55b22b8af361defaf473e5a2a448b0af14ba24eff4f5f5855ee79
+    home: https://blobscan.com
+    icon: https://raw.githubusercontent.com/Blobscan/blobscan/main/.github/assets/logo.svg
+    keywords:
+    - ethereum
+    - eip4844
+    - blobs
+    maintainers:
+    - email: pablo@anche.no
+      name: PabloCastellano
+    name: blobscan
+    sources:
+    - https://github.com/blobscan/blobscan/
+    type: application
+    urls:
+    - https://github.com/Blobscan/blobscan-helm-charts/releases/download/blobscan-0.11.15/blobscan-0.11.15.tgz
+    version: 0.11.15
+  - apiVersion: v2
     created: "2026-12-08T03:32:30.528924155Z"
     dependencies:
     - condition: blobscan-web.enabled
@@ -4139,6 +4187,26 @@ entries:
     version: 0.1.0
   blobscan-docs:
   - apiVersion: v2
+    created: "2026-12-10T14:16:04.194595243Z"
+    description: Helm chart for deploying Blobscan documentation website
+    digest: 04ae07ad4fc1ec230a60eb11b48075efc14e6a1dc5f2526871994b38588a10d0
+    home: https://blobscan.com
+    keywords:
+    - ethereum
+    - eip4844
+    - blobs
+    - documentation
+    maintainers:
+    - email: pablo@anche.no
+      name: PabloCastellano
+    name: blobscan-docs
+    sources:
+    - https://github.com/blobscan/blobscan/
+    type: application
+    urls:
+    - https://github.com/Blobscan/blobscan-helm-charts/releases/download/blobscan-docs-0.1.4/blobscan-docs-0.1.4.tgz
+    version: 0.1.4
+  - apiVersion: v2
     created: "2026-12-08T03:08:20.540756482Z"
     description: Helm chart for deploying Blobscan documentation website
     digest: 1f6e023a2f0b14e3c2b6d23e73aa81ba1a3eaea1a24ef3e4a1cf9f7059681211
@@ -4551,6 +4619,22 @@ entries:
     version: 0.2.1
   blobscan-ipld:
   - apiVersion: v2
+    created: "2026-12-10T14:16:04.471764634Z"
+    description: Automatic IPLD DAG generator for Ethereum EIP-4844 blob data
+    digest: df8c0c17d95cb18b206e5009f51db817649d0a5da57f8e3011b4796f49162e3f
+    home: https://blobscan.com
+    icon: https://raw.githubusercontent.com/Blobscan/blobscan/main/.github/assets/logo.svg
+    maintainers:
+    - email: pablo@anche.no
+      name: PabloCastellano
+    name: blobscan-ipld
+    sources:
+    - https://github.com/blobscan/blobscan-ipld
+    type: application
+    urls:
+    - https://github.com/Blobscan/blobscan-helm-charts/releases/download/blobscan-ipld-0.2.0/blobscan-ipld-0.2.0.tgz
+    version: 0.2.0
+  - apiVersion: v2
     created: "2026-12-08T03:32:30.75893855Z"
     description: Automatic IPLD DAG generator for Ethereum EIP-4844 blob data
     digest: 97168bcb9b94becc8a21de21b6485ae6e42c922c8ab65ecf5ae4e29d87367df0
@@ -4931,4 +5015,4 @@ entries:
     urls:
     - https://github.com/Blobscan/blobscan-helm-charts/releases/download/blobscan-web-0.3.1/blobscan-web-0.3.1.tgz
     version: 0.3.1
-generated: "2026-12-08T03:32:31.030259726Z"
+generated: "2026-12-10T14:16:04.472074951Z"

@@ -87,6 +87,9 @@ service:
 ingress:
   # -- Enable ingress resource
   enabled: false
+  # -- IngressClass name (`spec.ingressClassName`), replacing the deprecated
+  # `kubernetes.io/ingress.class` annotation (the API rejects both unless they match)
+  className: ""
   # -- Ingress annotations
   annotations: {}
   # -- Ingress hosts and paths configuration

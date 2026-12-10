@@ -10,12 +10,12 @@ dependencies:
   version: 0.4.7
 - name: blobscan-ipld
   repository: file://../blobscan-ipld
-  version: 0.1.5
+  version: 0.2.0
 - name: postgresql
   repository: https://charts.bitnami.com/bitnami
   version: 15.5.20
 - name: redis
   repository: https://charts.bitnami.com/bitnami
   version: 19.6.4
-digest: sha256:18fe3bbf641c046e906ce90e9d040d6b0b4aeee3448ae98ea8a549cf26ff288a
-generated: "2026-12-08T04:18:55.565492043+01:00"
+digest: sha256:fd943decac714be5e99a057c0a70244168e282c373fbb949de3e86587560f306
+generated: "2026-12-10T15:10:09.772307103+01:00"

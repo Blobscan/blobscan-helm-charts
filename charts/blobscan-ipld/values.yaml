@@ -15,8 +15,8 @@ image:
   # -- blobscan-ipld container pull policy
   pullPolicy: IfNotPresent
 
-# -- Subcommand and flags passed to the image entrypoint (`blobscan-ipld`), e.g. ["run"], ["serve"], ["serve", "-pull"]. Ignored when customCommand is set
-args: ["run"]
+# -- Subcommand and flags passed to the image entrypoint (`blobscan-ipld`). `serve` is the push API: blobscan-api POSTs blobs to /blob. `run` walks epochs from a beacon node instead; `["serve", "-pull"]` does both. Ignored when customCommand is set
+args: ["serve"]
 
 # -- Command replacement. Only change this if you need to override the entrypoint
 customCommand: []
@@ -69,7 +69,7 @@ config:
   BEACON_429_BACKOFF: ""
   # -- Parallel epoch builders during backfill
   BACKFILL_EPOCH_WORKERS: ""
-  # -- Address for the HTTP push API (e.g. ":8080"); leave empty to disable
+  # -- Address for the HTTP API (e.g. ":8080"). `serve` listens on :8080 when empty; `run` serves no HTTP unless set
   GENERATOR_API_LISTEN: ""
 
 # -- Additional env variables
@@ -112,11 +112,10 @@ service:
 # -- HTTP port exposed by the push API / metrics
 httpPort: 8080
 
-# -- Liveness/readiness probes. Disabled by default since the default `run`
-# mode does not serve HTTP unless GENERATOR_API_LISTEN is set; enabling a probe
-# without the HTTP API running would crash-loop the pod. When you set
-# `config.GENERATOR_API_LISTEN` (e.g. ":8080") to serve the push API, enable the
-# probes below — the IPLD node exposes:
+# -- Liveness/readiness probes. Disabled by default: `/readyz` fails until IPFS
+# is reachable, and `run` mode serves no HTTP unless GENERATOR_API_LISTEN is
+# set, so a probe could crash-loop a pod that is otherwise fine. With `serve`
+# (the default, listening on :8080), enable the probes below. The IPLD node exposes:
 #   /healthz — liveness: 200 while the HTTP server is up (no dependency checks)
 #   /readyz  — readiness: 200 when the kubo node is reachable, 503 otherwise
 # Example (uncomment to enable):

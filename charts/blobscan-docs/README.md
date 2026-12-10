@@ -1,7 +1,7 @@
 
 # blobscan-docs
 
-![Version: 0.1.3](https://img.shields.io/badge/Version-0.1.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.1.4](https://img.shields.io/badge/Version-0.1.4-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 Helm chart for deploying Blobscan documentation website
 
@@ -62,8 +62,9 @@ helm uninstall blobscan-docs
 | image.repository | string | `"blossomlabs/blobscan-docs"` | Docker image repository for blobscan-docs |
 | image.tag | string | `"latest"` | Docker image tag for blobscan-docs |
 | imagePullSecrets | list | `[]` | Image pull secrets for Docker images |
-| ingress | object | `{"annotations":{},"enabled":false,"hosts":[{"host":"docs.blobscan.local","paths":[{"path":"/","pathType":"Prefix"}]}],"tls":[]}` | Ingress configuration |
+| ingress | object | `{"annotations":{},"className":"","enabled":false,"hosts":[{"host":"docs.blobscan.local","paths":[{"path":"/","pathType":"Prefix"}]}],"tls":[]}` | Ingress configuration |
 | ingress.annotations | object | `{}` | Ingress annotations |
+| ingress.className | string | `""` | IngressClass name (`spec.ingressClassName`), replacing the deprecated `kubernetes.io/ingress.class` annotation (the API rejects both unless they match) |
 | ingress.enabled | bool | `false` | Enable ingress resource |
 | ingress.hosts | list | `[{"host":"docs.blobscan.local","paths":[{"path":"/","pathType":"Prefix"}]}]` | Ingress hosts and paths configuration |
 | ingress.tls | list | `[]` | Ingress TLS configuration |

@@ -1,7 +1,7 @@
 
 # blobscan-dagster
 
-![Version: 0.4.0](https://img.shields.io/badge/Version-0.4.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.13.29](https://img.shields.io/badge/AppVersion-1.13.29-informational?style=flat-square)
+![Version: 0.5.0](https://img.shields.io/badge/Version-0.5.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.13.29](https://img.shields.io/badge/AppVersion-1.13.29-informational?style=flat-square)
 
 Blobscan Dagster orchestration platform for data pipelines and analytics.
 
@@ -104,6 +104,7 @@ creates the ServiceAccount, Role and RoleBinding this needs (`serviceAccount.cre
 | daemon.resources | object | `{}` | Resource requests and limits |
 | dagsterInstance.maxConcurrentRuns | int | `5` | Run coordinator max concurrent runs |
 | dagsterInstance.poolLimits | object | `{}` | Concurrency pool limits, pool name to limit, e.g. `metrics/hourly_metrics: 3`. A post-install/upgrade Job runs `dagster instance concurrency set` for each, so a limit changed by hand is reset on the next upgrade. Pools not listed keep their stored limit, or are unlimited. Do not use `concurrency.pools.default_limit`: it fails with InFailedSqlTransaction on Postgres. Empty means no Job. |
+| dagsterInstance.runMonitoring | object | See `values.yaml` | Run monitoring (a daemon of `dagster-daemon`). It asks the K8sRunLauncher whether the Job of every STARTED run still has a live pod. When the pod died (OOMKilled, evicted, its database restarted) the run is marked FAILED, which frees its slot and fires the run-failure sensor. Without it such a run stays STARTED forever and keeps one of the `maxConcurrentRuns` slots, so once they are all taken the queue stops until the runs are cancelled by hand. `maxResumeRunAttempts: 0` fails the run instead of resuming it. `startTimeoutSeconds` fails a run that never left STARTING; it is generous because the first run on a node pulls the user code image. |
 | dagsterInstance.tagConcurrencyLimits | list | See `values.yaml` | Run coordinator tag concurrency limits. The default is the one in apps/dagster/dagster.yaml: at most 2 runs per backfill (`applyLimitPerUniqueValue`), leaving room for the live runs while a backfill is in progress. Per backfill because Declarative Automation launches its runs as backfills too, each with its own id: with one limit for all backfills they waited behind a long one. Keep it below the pool limits (`poolLimits`) so a backfill always leaves each table a slot. |
 | externalPostgresql.database | string | `"dagster"` | External PostgreSQL database name |
 | externalPostgresql.existingSecret | string | `""` | Existing Secret holding the password, e.g. the basic-auth Secret of a CloudNativePG managed role. When empty, the password is read from `secretEnv.DAGSTER_POSTGRES_PASSWORD`. |

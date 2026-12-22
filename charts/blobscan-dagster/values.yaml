@@ -76,6 +76,20 @@ dagsterInstance:
       value:
         applyLimitPerUniqueValue: true
       limit: 2
+  # -- Run monitoring (a daemon of `dagster-daemon`). It asks the K8sRunLauncher
+  # whether the Job of every STARTED run still has a live pod. When the pod died
+  # (OOMKilled, evicted, its database restarted) the run is marked FAILED, which
+  # frees its slot and fires the run-failure sensor. Without it such a run stays
+  # STARTED forever and keeps one of the `maxConcurrentRuns` slots, so once they
+  # are all taken the queue stops until the runs are cancelled by hand.
+  # `maxResumeRunAttempts: 0` fails the run instead of resuming it. `startTimeoutSeconds` fails a run that never left STARTING; it is
+  # generous because the first run on a node pulls the user code image.
+  # @default -- See `values.yaml`
+  runMonitoring:
+    enabled: true
+    startTimeoutSeconds: 600
+    pollIntervalSeconds: 60
+    maxResumeRunAttempts: 0
   # -- Concurrency pool limits, pool name to limit, e.g.
   # `metrics/hourly_metrics: 3`. A post-install/upgrade Job runs
   # `dagster instance concurrency set` for each, so a limit changed by hand is

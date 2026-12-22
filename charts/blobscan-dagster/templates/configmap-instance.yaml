@@ -27,6 +27,18 @@ data:
           {{- toYaml . | nindent 10 }}
         {{- end }}
 
+    {{- with $.Values.dagsterInstance.runMonitoring }}
+    {{- if .enabled }}
+
+    # Fails the runs whose Job lost its pod, so they free their concurrency slot.
+    run_monitoring:
+      enabled: true
+      start_timeout_seconds: {{ .startTimeoutSeconds }}
+      poll_interval_seconds: {{ .pollIntervalSeconds }}
+      max_resume_run_attempts: {{ .maxResumeRunAttempts }}
+    {{- end }}
+    {{- end }}
+
     # Each run is a Kubernetes Job in the user code image (the code server
     # reports it as DAGSTER_CURRENT_IMAGE). The Job pod mounts this ConfigMap
     # as DAGSTER_HOME and gets the same environment as the code server, by
